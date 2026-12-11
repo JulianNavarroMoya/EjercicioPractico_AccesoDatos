@@ -1,7 +1,10 @@
 package org.example;
 
+import org.example.models.Mascota;
 import org.example.models.MascotaJson;
+import org.example.models.Visita;
 import org.example.services.FicherosService;
+import org.example.services.HibernateService;
 import org.example.services.JdbcService;
 
 import java.io.IOException;
@@ -46,6 +49,32 @@ public class Main {
             for (Map.Entry<Integer, BigDecimal> fila : facturacion.entrySet()) {
                 System.out.println("  Mascota " + fila.getKey() + ": " + fila.getValue());
             }
+
+            // H6: mascota nueva con sus visitas, guardada en una sola operación.
+            HibernateService hibernate = new HibernateService(SessionFactoryProvider.getSessionFactory());
+
+            Mascota nueva = new Mascota();
+            nueva.setNombre("Rocky");
+            nueva.setEspecie("Perro");
+            nueva.setFechaNacimiento(LocalDate.of(2024, 3, 10));
+            nueva.setNombreDueno("Lucía Navarro");
+            nueva.setTelefonoDueno("699555111");
+            nueva.setUltimaVisita(LocalDate.of(2026, 12, 9));
+
+            Visita vacunacion = new Visita();
+            vacunacion.setFecha(LocalDate.of(2026, 12, 5));
+            vacunacion.setMotivo("Vacunación");
+            vacunacion.setImporte(new BigDecimal("40.00"));
+            nueva.addVisita(vacunacion);
+
+            Visita revision = new Visita();
+            revision.setFecha(LocalDate.of(2026, 12, 9));
+            revision.setMotivo("Revisión");
+            revision.setImporte(new BigDecimal("25.00"));
+            nueva.addVisita(revision);
+
+            Integer idNueva = hibernate.guardarMascotaConVisitas(nueva);
+            System.out.println("Mascota guardada con id: " + idNueva);
         } catch (SQLException e) {
             System.err.println("Error de base de datos: " + e.getMessage());
         } catch (IOException e) {
