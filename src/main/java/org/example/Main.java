@@ -5,6 +5,7 @@ import org.example.services.FicherosService;
 import org.example.services.JdbcService;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -32,6 +33,11 @@ public class Main {
             JdbcService jdbc = new JdbcService(DataSourceFactory.getDataSource());
             int importadas = jdbc.importarMascotas(mascotas);
             System.out.println("Mascotas importadas: " + importadas);
+
+            // H4: visita nueva para Luna (primera mascota importada, id 1).
+            int idVisita = jdbc.registrarVisita(1, LocalDate.of(2026, 12, 11),
+                    "Revisión anual", new BigDecimal("30.00"));
+            System.out.println("Visita registrada con id: " + idVisita);
         } catch (SQLException e) {
             System.err.println("Error de base de datos: " + e.getMessage());
         } catch (IOException e) {

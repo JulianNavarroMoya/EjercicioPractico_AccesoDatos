@@ -4,6 +4,7 @@ import org.example.models.MascotaJson;
 import org.example.models.VisitaJson;
 
 import javax.sql.DataSource;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -65,9 +66,51 @@ public class JdbcService {
     }
 
     /**
-     * Inserta una mascota y devuelve el id generado por MySQL.
+     * Registra una visita para una mascota existente y actualiza su ultima_visita.
+     * Las dos operaciones van en la misma transacción.
+     *
+     * @return id de la visita insertada
      */
-    private int insertarMascota(Connection conexion, MascotaJson mascota) throws SQLException {
+    public int registrarVisita(int idMascota, LocalDate fecha, String motivo, BigDecimal importe)
+            throws SQLException {
+        try (Connection conexion = dataSource.getConnection()) {
+            conexion.setAutoCommit(false);
+            try {
+                int idVisita;
+                String insertar = "INSERT INTO visita (fecha, motivo, importe, mascota_id) VALUES (?, ?, ?, ?)";
+                try (PreparedStatement sentencia = conexion.prepareStatement(insertar,
+                        Statement.RETURN_GENERATED_KEYS)) {
+                    sentencia.setDate(1, Date.valueOf(fecha));
+                    sentencia.setString(2, motivo);
+                    sentencia.setBigDecimal(3, importe);
+                    sentencia.setInt(4, idMascota);
+                    sentencia.executeUpdate();
+
+                    try (ResultSet claves = sentencia.getGeneratedKeys()) {
+                        claves.next();
+                        idVisita = claves.getInt(1);
+                    }
+                }
+
+                String actualizar = "UPDATE mascota SET ultima_visita = ? WHERE id = ?";
+                try (PreparedStatement sentencia = conexion.prepareStatement(actualizar)) {
+                    sentencia.setDate(1, Date.valueOf(fecha));
+                    sentencia.setInt(2, idMascota);
+                    sentencia.executeUpdate();
+                }
+
+                conexion.commit();
+                return idVisita;
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * Inserta una mascota y devuelve el id generado por MySQL.
+     */    private int insertarMascota(Connection conexion, MascotaJson mascota) throws SQLException {
         String sql = "INSERT INTO mascota "
                 + "(nombre, especie, fecha_nacimiento, nombre_dueno, telefono_dueno, ultima_visita) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
