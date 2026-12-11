@@ -13,7 +13,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Servicio JDBC de la clínica: importación de mascotas y registro de visitas.
@@ -66,7 +68,27 @@ public class JdbcService {
     }
 
     /**
-     * Registra una visita para una mascota existente y actualiza su ultima_visita.
+     * Devuelve el importe total facturado por cada mascota (id -> total).
+     * Incluye las mascotas sin visitas, con total 0.
+     */
+    public Map<Integer, BigDecimal> facturacionPorMascota() throws SQLException {
+        String sql = "SELECT m.id, COALESCE(SUM(v.importe), 0) AS total "
+                + "FROM mascota m LEFT JOIN visita v ON v.mascota_id = m.id "
+                + "GROUP BY m.id ORDER BY m.id";
+
+        Map<Integer, BigDecimal> facturacion = new LinkedHashMap<>();
+        try (Connection conexion = dataSource.getConnection();
+             PreparedStatement sentencia = conexion.prepareStatement(sql);
+             ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                facturacion.put(resultado.getInt("id"), resultado.getBigDecimal("total"));
+            }
+        }
+        return facturacion;
+    }
+
+    /**
+     * Inserta una visita para una mascota existente y actualiza su ultima_visita.
      * Las dos operaciones van en la misma transacción.
      *
      * @return id de la visita insertada

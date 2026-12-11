@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
@@ -38,6 +39,13 @@ public class Main {
             int idVisita = jdbc.registrarVisita(1, LocalDate.of(2026, 12, 11),
                     "Revisión anual", new BigDecimal("30.00"));
             System.out.println("Visita registrada con id: " + idVisita);
+
+            // H5: importe total facturado por cada mascota.
+            Map<Integer, BigDecimal> facturacion = jdbc.facturacionPorMascota();
+            System.out.println("Facturación por mascota:");
+            for (Map.Entry<Integer, BigDecimal> fila : facturacion.entrySet()) {
+                System.out.println("  Mascota " + fila.getKey() + ": " + fila.getValue());
+            }
         } catch (SQLException e) {
             System.err.println("Error de base de datos: " + e.getMessage());
         } catch (IOException e) {
