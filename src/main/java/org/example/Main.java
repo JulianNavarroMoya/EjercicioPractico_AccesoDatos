@@ -2,9 +2,11 @@ package org.example;
 
 import org.example.models.MascotaJson;
 import org.example.services.FicherosService;
+import org.example.services.JdbcService;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -25,6 +27,13 @@ public class Main {
             LocalDate fecha = LocalDate.of(2026, 11, 20);
             ficheros.generarAgenda(mascotas, fecha);
             System.out.println("Agenda generada en agenda-" + fecha + ".txt");
+
+            // H3: importar a MySQL solo las mascotas que no existan.
+            JdbcService jdbc = new JdbcService(DataSourceFactory.getDataSource());
+            int importadas = jdbc.importarMascotas(mascotas);
+            System.out.println("Mascotas importadas: " + importadas);
+        } catch (SQLException e) {
+            System.err.println("Error de base de datos: " + e.getMessage());
         } catch (IOException e) {
             System.err.println("Error al leer mascotas.json: " + e.getMessage());
         }
