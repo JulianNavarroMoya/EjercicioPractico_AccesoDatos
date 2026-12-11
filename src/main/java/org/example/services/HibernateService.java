@@ -8,6 +8,9 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 /**
  * Servicio de Hibernate de la clínica: fichas y visitas.
  */
@@ -72,6 +75,15 @@ public class HibernateService {
                 transaccion.rollback();
                 throw e;
             }
+        }
+    }
+
+    /**
+     * Visitas cuyo importe supera el mínimo, de mayor a menor importe.
+     */
+    public List<Visita> visitasCaras(BigDecimal importeMinimo) {
+        try (Session session = sessionFactory.openSession()) {
+            return visitaRepository.findCaras(session, importeMinimo);
         }
     }
 }

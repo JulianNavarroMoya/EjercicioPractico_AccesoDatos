@@ -95,6 +95,15 @@ public class Main {
             Mascota milo = hibernate.buscarFichaCompleta(2);
             System.out.println("Luna tiene ahora " + luna.getVisitas().size() + " visitas");
             System.out.println("Milo tiene ahora " + milo.getVisitas().size() + " visitas");
+
+            // H9: visitas de más de 30 €, de mayor a menor importe.
+            System.out.println("Visitas de más de 30.00 €:");
+            for (Visita visita : hibernate.visitasCaras(new BigDecimal("30.00"))) {
+                System.out.println("  " + visita.getFecha() + " - " + visita.getMotivo()
+                        + " - " + visita.getImporte()
+                        + " - " + visita.getMascota().getNombre()
+                        + " (" + visita.getMascota().getNombreDueno() + ")");
+            }
         } catch (SQLException e) {
             System.err.println("Error de base de datos: " + e.getMessage());
         } catch (IOException e) {
