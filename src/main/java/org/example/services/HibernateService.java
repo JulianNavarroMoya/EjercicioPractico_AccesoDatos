@@ -36,4 +36,13 @@ public class HibernateService {
             return mascota.getId();
         }
     }
+
+    /**
+     * Devuelve la ficha completa de una mascota, con todas sus visitas.
+     */
+    public Mascota buscarFichaCompleta(int id) {
+        try (Session session = sessionFactory.openSession()) {
+            return mascotaRepository.findByIdConVisitas(session, id);
+        }
+    }
 }

@@ -75,6 +75,17 @@ public class Main {
 
             Integer idNueva = hibernate.guardarMascotaConVisitas(nueva);
             System.out.println("Mascota guardada con id: " + idNueva);
+
+            // H7: ficha completa de la mascota guardada.
+            Mascota ficha = hibernate.buscarFichaCompleta(idNueva);
+            System.out.println("Ficha completa de la mascota " + idNueva + ":");
+            if (ficha != null) {
+                System.out.println("  " + ficha);
+                for (Visita visita : ficha.getVisitas()) {
+                    System.out.println("  " + visita.getFecha() + " - " + visita.getMotivo()
+                            + " - " + visita.getImporte());
+                }
+            }
         } catch (SQLException e) {
             System.err.println("Error de base de datos: " + e.getMessage());
         } catch (IOException e) {
