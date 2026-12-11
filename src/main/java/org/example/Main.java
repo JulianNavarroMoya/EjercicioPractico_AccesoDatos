@@ -86,6 +86,15 @@ public class Main {
                             + " - " + visita.getImporte());
                 }
             }
+
+            // H8: mover la visita de H4 de Luna (id 1) a Milo (id 2).
+            hibernate.moverVisita(idVisita, 2);
+            System.out.println("Visita " + idVisita + " movida a la mascota 2");
+
+            Mascota luna = hibernate.buscarFichaCompleta(1);
+            Mascota milo = hibernate.buscarFichaCompleta(2);
+            System.out.println("Luna tiene ahora " + luna.getVisitas().size() + " visitas");
+            System.out.println("Milo tiene ahora " + milo.getVisitas().size() + " visitas");
         } catch (SQLException e) {
             System.err.println("Error de base de datos: " + e.getMessage());
         } catch (IOException e) {

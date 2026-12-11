@@ -1,7 +1,9 @@
 package org.example.services;
 
 import org.example.models.Mascota;
+import org.example.models.Visita;
 import org.example.repositories.MascotaRepository;
+import org.example.repositories.VisitaRepository;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -13,6 +15,7 @@ public class HibernateService {
 
     private final SessionFactory sessionFactory;
     private final MascotaRepository mascotaRepository = new MascotaRepository();
+    private final VisitaRepository visitaRepository = new VisitaRepository();
 
     public HibernateService(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
@@ -43,6 +46,32 @@ public class HibernateService {
     public Mascota buscarFichaCompleta(int id) {
         try (Session session = sessionFactory.openSession()) {
             return mascotaRepository.findByIdConVisitas(session, id);
+        }
+    }
+
+    /**
+     * Mueve una visita de su mascota actual a otra mascota.
+     * La fecha, el motivo y el importe no cambian.
+     */
+    public void moverVisita(int idVisita, int idMascotaDestino) {
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaccion = session.beginTransaction();
+            try {
+                Visita visita = visitaRepository.findById(session, idVisita);
+                Mascota destino = mascotaRepository.findById(session, idMascotaDestino);
+                if (visita == null || destino == null) {
+                    throw new IllegalArgumentException("Visita o mascota de destino no encontrada");
+                }
+
+                Mascota origen = visita.getMascota();
+                origen.getVisitas().remove(visita);
+                destino.addVisita(visita);
+
+                transaccion.commit();
+            } catch (RuntimeException e) {
+                transaccion.rollback();
+                throw e;
+            }
         }
     }
 }
