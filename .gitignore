@@ -1,4 +1,6 @@
 target/
+# Ficheros generados por la aplicación
+agenda-*.txt
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

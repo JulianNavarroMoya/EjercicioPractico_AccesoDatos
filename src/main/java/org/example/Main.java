@@ -5,6 +5,7 @@ import org.example.services.FicherosService;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 public class Main {
@@ -19,6 +20,11 @@ public class Main {
                         + " - dueño: " + mascota.nombreDueno()
                         + " - visitas: " + mascota.visitas().size());
             }
+
+            // H2: agenda del día con la visita más reciente de los datos.
+            LocalDate fecha = LocalDate.of(2026, 11, 20);
+            ficheros.generarAgenda(mascotas, fecha);
+            System.out.println("Agenda generada en agenda-" + fecha + ".txt");
         } catch (IOException e) {
             System.err.println("Error al leer mascotas.json: " + e.getMessage());
         }
