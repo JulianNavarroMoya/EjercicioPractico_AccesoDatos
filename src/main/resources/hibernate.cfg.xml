@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "https://hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<!--
+    Configuración de Hibernate 7.4 para MySQL (proyecto HelloHibernate_G1).
+    Notas de la versión 7:
+      - El dialecto se autodetecta desde el driver/URL; no hace falta declararlo.
+      - hibernate.connection.pool_size ya NO se usa: el pool interno fue eliminado.
+        Para producción añade HikariCP/Agroal (ver comentario más abajo).
+      - hibernate.jdbc.batch_versioned_data se eliminó en Hibernate 7: no lo pongas,
+        Hibernate lo marca como propiedad desconocida.
+      - current_session_context_class = thread: getCurrentSession() devuelve una
+        Session ligada al hilo actual. Esa Session solo es usable dentro de una
+        transacción activa (Hibernate lanza HibernateException si no lo está).
+-->
+<hibernate-configuration>
+    <session-factory>
+
+        <!-- ==================== Conexión JDBC ==================== -->
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+
+        <!-- rewriteBatchedStatements=true es clave para que el batching funcione en MySQL.
+             Puerto 3309: es el puerto donde escucha el MySQL de este proyecto. -->
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3309/ad?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC&amp;rewriteBatchedStatements=true&amp;characterEncoding=UTF-8</property>
+
+        <!-- Credenciales del MySQL local del proyecto -->
+        <property name="hibernate.connection.username">user</property>
+        <property name="hibernate.connection.password">pwd</property>
+
+        <!-- Sesión ligada al hilo actual: getCurrentSession() ya funciona.
+             La sesión se crea/cierra sola al completar la transacción (autoClose). -->
+        <property name="hibernate.current_session_context_class">thread</property>
+
+
+        <!-- ==================== Rendimiento / batching ==================== -->
+        <property name="hibernate.jdbc.batch_size">30</property>
+        <property name="hibernate.order_inserts">true</property>
+        <property name="hibernate.order_updates">true</property>
+        <property name="hibernate.jdbc.time_zone">UTC</property>
+        <property name="hibernate.jdbc.fetch_size">100</property>
+
+        <!-- Pool de conexiones: Hibernate 7 requiere un proveedor externo.
+             Añade la dependencia org.hibernate.orm:hibernate-hikaricp y luego:
+        <property name="hibernate.connection.provider_class">org.hibernate.hikaricp.internal.HikariCPConnectionProvider</property>
+        <property name="hibernate.hikari.maximumPoolSize">10</property>
+        <property name="hibernate.hikari.minimumIdle">2</property>
+        -->
+
+        <!-- ==================== Logging / SQL (solo desarrollo) ==================== -->
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+        <property name="hibernate.highlight_sql">true</property>
+        <!-- Descomenta para depurar binding de parámetros / extracción de resultados:
+        <property name="hibernate.type.descriptor.jdbc.bind">TRACE</property>
+        <property name="hibernate.type.descriptor.jdbc.extract">TRACE</property>
+        -->
+
+        <!-- ==================== Gestión del esquema ==================== -->
+        <!-- update: crea/actualiza tablas al arrancar. Solo para desarrollo;
+             en producción usa migraciones (Flyway/Liquibase) y ponlo en validate. -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
+        <!-- ==================== Entidades mapeadas ==================== -->
+        <mapping class="org.example.models.Equipo"/>
+        <mapping class="org.example.models.Compra"/>
+
+    </session-factory>
+</hibernate-configuration>
